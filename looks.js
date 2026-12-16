@@ -1,7 +1,7 @@
 /* =====================================================================
    IVORY — Catálogo «Pruébate el look»
    Tres salas con el mismo funcionamiento: Looks, Accesorios y Perfumes.
-   La fila se recorre con el mouse (o deslizando en el celular); lo del centro
+   La fila se recorre con los botones ‹ › (o deslizando en el celular); lo del centro
    se ve nítido y su detalle aparece en el panel derecho.
    ===================================================================== */
 
@@ -235,11 +235,11 @@ function burst(st, vis, imgs) {
 }
 
 /* =====================================================================
-   SALA: fila que sigue al mouse (reutilizable)
+   SALA: fila que se recorre con botones (PC) o deslizando (celular) — reutilizable
    ===================================================================== */
 const rooms = [];
 function createRoom(sec, items, { render, onActive, gapK = 1.18 }) {
-  const stage = $('.stage', sec), track = $('.track', sec), dot = $('.dot', sec), N = items.length;
+  const stage = $('.stage', sec), track = $('.track', sec), N = items.length;
   if (!N) {   // sala vacía: se oculta junto con sus enlaces
     sec.hidden = true;
     document.querySelectorAll(`a[href="#${sec.id}"]`).forEach(a => a.hidden = true);
@@ -250,23 +250,17 @@ function createRoom(sec, items, { render, onActive, gapK = 1.18 }) {
   figs.forEach((f, i) => { f.dataset.i = i; });
   $('.t', sec).textContent = pad2(N);
   const S = { pos: 0, target: 0, vel: 0, active: -1, drag: null, moved: false };
-  const mouse = { x: 0, y: 0, dx: 0, dy: 0, in: false };
   const gap = () => figs[0].offsetWidth * (innerWidth <= 560 ? gapK + 0.12 : gapK);
 
-  stage.addEventListener('pointermove', e => {
-    const r = stage.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-    if (e.pointerType !== 'mouse') return;
-    if (!mouse.in) { mouse.dx = mouse.x; mouse.dy = mouse.y; }
-    mouse.in = true;
-    const onUi = e.target.closest('.rooms, .intro');
-    dot.classList.toggle('on', !onUi);
-    if (onUi) return;
-    S.target = clamp((mouse.x - r.width * 0.12) / (r.width * 0.76)) * (N - 1);
-    const over = e.target.closest('[data-i]');
-    dot.classList.toggle('big', !!over && +over.dataset.i === S.active);
-  });
-  stage.addEventListener('pointerleave', () => { mouse.in = false; dot.classList.remove('on', 'big'); S.target = Math.round(S.target); });
+  // En PC la fila ya NO sigue al mouse: se cambia con los botones ‹ ›, las flechas del teclado
+  // o haciendo clic en una prenda de los lados. En el celular se sigue deslizando con el dedo.
+  stage.insertAdjacentHTML('beforeend', `<button type="button" class="nav-btn prev" aria-label="Anterior"><span aria-hidden="true">‹</span></button>
+    <button type="button" class="nav-btn next" aria-label="Siguiente"><span aria-hidden="true">›</span></button>`);
+  const prevBtn = $('.nav-btn.prev', stage), nextBtn = $('.nav-btn.next', stage);
+  const go = d => { S.target = clamp(Math.round(S.target) + d, 0, N - 1); };
+  prevBtn.addEventListener('click', () => go(-1));
+  nextBtn.addEventListener('click', () => go(1));
+  if (N < 2) sec.classList.add('single');
   stage.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' || e.target.closest('a,button')) return;
     S.drag = { x: e.clientX, start: S.target }; S.moved = false;
@@ -306,8 +300,7 @@ function createRoom(sec, items, { render, onActive, gapK = 1.18 }) {
     });
     const active = Math.round(S.pos);
     if (active !== S.active) { S.active = active; $('.n', sec).textContent = pad2(active + 1); onActive(active); }
-    mouse.dx += (mouse.x - mouse.dx) * 0.25; mouse.dy += (mouse.y - mouse.dy) * 0.25;
-    dot.style.transform = `translate(${mouse.dx.toFixed(1)}px,${mouse.dy.toFixed(1)}px)`;
+    prevBtn.disabled = Math.round(S.target) <= 0; nextBtn.disabled = Math.round(S.target) >= N - 1;
     const bar = $('.bar i', sec), w = 100 / N;
     bar.style.left = (S.pos * w).toFixed(2) + '%'; bar.style.width = w.toFixed(2) + '%';
   }
@@ -323,44 +316,58 @@ function createRoom(sec, items, { render, onActive, gapK = 1.18 }) {
 
 /* =====================================================================
    SALA 1 — LOOKS
+   Un look puede ser:
+   · una FOTO de modelo (campo «foto» + lista «piezas» con su precio y tallas), o
+   · el formato antiguo del panel: suéter + cargo dibujados en percha.
    ===================================================================== */
 const figureHTML = l => `<img class="top" src="${esc(src('sueter', l.sueter))}" alt="" decoding="async"><img class="pants" src="${esc(src('cargo', l.cargo))}" alt="" decoding="async">`;
 const KINDS = ['sueter', 'cargo'];
-const sel = LOOKS.map(l => Object.fromEntries(KINDS.map(k => [k, { on: !colorOut(k, l[k]), size: null }])));
-const lookOut = l => KINDS.filter(k => colorOut(k, l[k])).length;
+const piecesOf = l => l.foto
+  ? (l.piezas || []).map((p, k) => ({ key: 'p' + k, label: p.label, short: p.short || p.label, cname: p.color || '', img: p.img || l.foto,
+      price: +p.price || 0, sizes: p.sizes || [], out: !!p.agotado, sizeOut: t => (p.tallasAgotadas || []).includes(t) }))
+  : KINDS.map(k => ({ key: k, label: PRENDAS[k].label, short: PRENDAS[k].short, cname: color(k, l[k]).name, img: color(k, l[k]).img,
+      price: PRENDAS[k].price, sizes: PRENDAS[k].sizes, out: colorOut(k, l[k]), sizeOut: t => sizeOut(k, t) }));
+const PIECES = LOOKS.map(piecesOf);
+const sel = PIECES.map(ps => Object.fromEntries(ps.map(p => [p.key, { on: !p.out, size: null }])));
+const lookOut = i => PIECES[i].filter(p => p.out).length;
+const allOut = i => PIECES[i].length > 0 && lookOut(i) === PIECES[i].length;
+const pieceName = p => `${p.label}${p.cname ? ' ' + p.cname.toLowerCase() : ''}`;
 const looksRoom = createRoom($('#looks'), LOOKS, {
-  render: l => {
-    const out = lookOut(l);
-    return `<div class="look${out === KINDS.length ? ' sold' : ''}" role="button" tabindex="-1"
-    aria-label="Look ${esc(l.name)}: ${PRENDAS.sueter.short} ${esc(color('sueter', l.sueter).name.toLowerCase())} y ${PRENDAS.cargo.short} ${esc(color('cargo', l.cargo).name.toLowerCase())}${out ? ' (agotado)' : ''}">
-    <span class="shadow"></span><span class="wall">${figureHTML(l)}</span>${figureHTML(l)}${out ? `<span class="soldtag">${out === KINDS.length ? 'Agotado' : 'Pieza agotada'}</span>` : ''}</div>`;
+  render: (l, i) => {
+    const out = lookOut(i), tag = out ? `<span class="soldtag">${allOut(i) ? 'Agotado' : 'Pieza agotada'}</span>` : '';
+    const label = `Look ${esc(l.name)}: ${PIECES[i].map(p => esc(pieceName(p))).join(' y ')}${out ? ' (agotado)' : ''}`;
+    if (l.foto) return `<figure class="card model${allOut(i) ? ' sold' : ''}" role="button" tabindex="-1" aria-label="${label}"><span class="shadow"></span>
+      <img src="${esc(l.foto)}" alt="Modelo con el look ${esc(l.name)}" decoding="async"><figcaption>Look ${esc(l.name)}</figcaption>${tag}</figure>`;
+    return `<div class="look${allOut(i) ? ' sold' : ''}" role="button" tabindex="-1" aria-label="${label}">
+    <span class="shadow"></span><span class="wall">${figureHTML(l)}</span>${figureHTML(l)}${tag}</div>`;
   },
   onActive: showLook,
 });
 
 sheetHeroFor.looks = i => {
   const l = LOOKS[i];
-  return storyHTML({ visual: `<div class="sheet-look">${figureHTML(l)}</div>`, cat: 'Looks', name: `Look ${l.name}`,
-    lines: KINDS.map(k => `${PRENDAS[k].short} ${color(k, l[k]).name.toLowerCase()}`),
-    desc: 'Dos piezas pensadas para ir juntas. Elige tus tallas y pídelo por WhatsApp.' });
+  const visual = l.foto ? `<img class="st-img" src="${esc(l.detalle || l.foto)}" alt="Look ${esc(l.name)}">` : `<div class="sheet-look">${figureHTML(l)}</div>`;
+  return storyHTML({ visual, photo: !!l.foto, cat: 'Looks', name: `Look ${l.name}`,
+    lines: PIECES[i].map(p => `${p.short} ${p.cname.toLowerCase()}`.trim()),
+    desc: 'Piezas pensadas para ir juntas. Elige tus tallas y pídelo por WhatsApp.' });
 };
 function showLook(i) {
   const l = LOOKS[i];
   $('#lookName').textContent = l.name;
-  $('#pieces').innerHTML = KINDS.map((kind, k) => {
-    const P = PRENDAS[kind], c = color(kind, l[kind]), st = sel[i][kind], out = colorOut(kind, c.id);
-    return `<article class="piece${st.on ? '' : ' out'}${out ? ' soldout' : ''}" data-kind="${kind}">
-      <div class="thumb"><b>${k + 1}</b><img src="${esc(c.img)}" alt=""></div>
+  $('#pieces').innerHTML = PIECES[i].map((P, k) => {
+    const st = sel[i][P.key];
+    return `<article class="piece${st.on ? '' : ' out'}${P.out ? ' soldout' : ''}${l.foto ? ' photo' : ''}" data-kind="${P.key}">
+      <div class="thumb"><b>${k + 1}</b><img src="${esc(P.img)}" alt=""></div>
       <div>
         <span class="eyebrow">IVORY · ${esc(P.short)}</span>
-        <h3>${esc(P.label)} ${esc(c.name.toLowerCase())}</h3>
-        <span class="pr">${out ? '<span class="sold-lbl">Agotado</span>' : `S/ ${P.price}`}</span>
-        <div class="sizes" role="group" aria-label="Talla">${P.sizes.map(t => {
-          const no = out || sizeOut(kind, t);
+        <h3>${esc(pieceName(P))}</h3>
+        <span class="pr">${P.out ? '<span class="sold-lbl">Agotado</span>' : money(P.price)}</span>
+        ${P.sizes.length ? `<div class="sizes" role="group" aria-label="Talla">${P.sizes.map(t => {
+          const no = P.out || P.sizeOut(t);
           return `<button type="button" data-size="${esc(t)}" class="${st.size === t ? 'on' : ''}${no ? ' no' : ''}" aria-pressed="${st.size === t}"${no ? ' disabled title="Talla agotada"' : ''}>${esc(t)}</button>`;
-        }).join('')}</div>
+        }).join('')}</div>` : ''}
       </div>
-      <button type="button" class="add" aria-label="${out ? 'Agotado' : st.on ? 'Quitar del pedido' : 'Agregar al pedido'}"${out ? ' disabled' : ''}>+</button>
+      <button type="button" class="add" aria-label="${P.out ? 'Agotado' : st.on ? 'Quitar del pedido' : 'Agregar al pedido'}"${P.out ? ' disabled' : ''}>+</button>
     </article>`;
   }).join('');
   restart($('#pieces'));
@@ -382,18 +389,19 @@ $('#pieces').addEventListener('click', e => {
 });
 function updateTotal(i) {
   const l = LOOKS[i], s = sel[i];
-  const kinds = KINDS.filter(k => s[k].on && !colorOut(k, l[k]));
-  const total = kinds.reduce((n, k) => n + PRENDAS[k].price, 0);
-  $('#pieceCount').textContent = `${kinds.length} ${kinds.length === 1 ? 'pieza' : 'piezas'}`;
-  $('#lookTotalPrice').textContent = lookOut(l) === KINDS.length ? 'Agotado' : `S/ ${total}`;
-  const missing = kinds.filter(k => !s[k].size).length;
-  $('#lookNote').textContent = lookOut(l) === KINDS.length ? 'Este look está agotado por ahora. Mira los demás looks.'
-    : !kinds.length ? 'Agrega al menos una prenda con el botón +.'
-    : missing ? 'Elige tus tallas: las enviamos en el mensaje.' : 'Listo: tallas elegidas.';
-  const lines = kinds.map(k => `• ${PRENDAS[k].label} ${color(k, l[k]).name.toLowerCase()} — talla ${s[k].size || 'por definir'} — S/ ${PRENDAS[k].price}`);
+  const ps = PIECES[i].filter(p => s[p.key].on && !p.out);
+  const priced = ps.every(p => p.price), total = ps.reduce((n, p) => n + p.price, 0);
+  $('#pieceCount').textContent = `${ps.length} ${ps.length === 1 ? 'pieza' : 'piezas'}`;
+  $('#lookTotalPrice').textContent = allOut(i) ? 'Agotado' : priced ? `S/ ${total}` : 'Consultar';
+  const missing = ps.filter(p => p.sizes.length && !s[p.key].size).length;
+  $('#lookNote').textContent = allOut(i) ? 'Este look está agotado por ahora. Mira los demás looks.'
+    : !ps.length ? 'Agrega al menos una prenda con el botón +.'
+    : missing ? 'Elige tus tallas: las enviamos en el mensaje.'
+    : priced ? 'Listo: tallas elegidas.' : 'Listo. Te confirmamos el precio por WhatsApp.';
+  const lines = ps.map(p => `• ${pieceName(p)} — talla ${s[p.key].size || 'por definir'}${p.price ? ` — S/ ${p.price}` : ''}`);
   const a = $('#waLook');
-  a.href = waLink(`Hola IVORY, quiero el look «${l.name}»:\n${lines.join('\n')}\nTotal: S/ ${total}`);
-  a.style.pointerEvents = kinds.length ? '' : 'none'; a.style.opacity = kinds.length ? '' : '.4';
+  a.href = waLink(`Hola IVORY, quiero el look «${l.name}»:\n${lines.join('\n')}\n${priced ? `Total: S/ ${total}` : '¿Me confirman el precio?'}`);
+  a.style.pointerEvents = ps.length ? '' : 'none'; a.style.opacity = ps.length ? '' : '.4';
 }
 
 /* =====================================================================

@@ -105,49 +105,39 @@ window.IVORY_DATOS = {
   },
   "looks": [
     {
-      "name": "Nocturno",
-      "sueter": "negro",
-      "cargo": "beige"
-    },
-    {
-      "name": "Puerto",
-      "sueter": "azul-marino",
-      "cargo": "arena"
-    },
-    {
-      "name": "Contraste",
-      "sueter": "blanco",
-      "cargo": "marron"
-    },
-    {
-      "name": "Bosque",
-      "sueter": "verde",
-      "cargo": "beige"
-    },
-    {
-      "name": "Vino tinto",
-      "sueter": "vino",
-      "cargo": "negro"
-    },
-    {
-      "name": "Niebla",
-      "sueter": "gris-claro",
-      "cargo": "negro"
-    },
-    {
-      "name": "Blanco y negro",
-      "sueter": "negro",
-      "cargo": "blanco"
-    },
-    {
-      "name": "Marino",
-      "sueter": "azul-marino",
-      "cargo": "beige"
-    },
-    {
-      "name": "Tierra",
-      "sueter": "blanco",
-      "cargo": "arena"
+      "name": "Boxy Fit",
+      "foto": "img/looks/boxy-negro-modelo.jpg",
+      "detalle": "img/looks/boxy-negro.jpg",
+      "piezas": [
+        {
+          "label": "Camisa boxy fit",
+          "short": "Boxy fit",
+          "color": "Negro",
+          "price": 0,
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ],
+          "img": "img/looks/boxy-camisa.jpg",
+          "agotado": false
+        },
+        {
+          "label": "Pantalón recto",
+          "short": "Pantalón",
+          "color": "Negro",
+          "price": 0,
+          "sizes": [
+            "28",
+            "30",
+            "32",
+            "34"
+          ],
+          "img": "img/looks/boxy-pantalon.jpg",
+          "agotado": false
+        }
+      ]
     }
   ],
   "accesorios": [

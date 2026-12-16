@@ -814,6 +814,24 @@
     .btn:active{transform:scale(.98)}
   }
   @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none} .mnav{transition:none} }
+
+  /* ---------- Botones ‹ › para cambiar de look / prenda (reemplazan el movimiento con el mouse) ---------- */
+  .stage{cursor:auto}
+  .dot{display:none}
+  .nav-btn{position:absolute;top:56%;z-index:8;width:54px;height:54px;margin-top:-27px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    background:rgba(26,18,16,.55);border:1px solid rgba(217,183,124,.45);color:var(--ivory);font-family:var(--display);font-size:34px;line-height:1;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .25s,border-color .25s,opacity .25s,transform .25s var(--ease)}
+  .nav-btn span{margin-top:-4px}
+  .nav-btn.prev{left:clamp(14px,3vw,44px)} .nav-btn.next{right:clamp(14px,3vw,44px)}
+  .nav-btn:hover:not(:disabled){background:var(--templado);border-color:var(--templado-2);color:#1a1210;transform:scale(1.06)}
+  .nav-btn:focus-visible{outline:2px solid var(--templado-2);outline-offset:3px}
+  .nav-btn:disabled{opacity:.22;cursor:default}
+  .tryon.single .footbar .bar,.tryon.single .footbar .hint{visibility:hidden}
+  /* look con foto de modelo */
+  .card.model{height:calc(var(--lh) * .9);width:calc(var(--lh) * .9 * .4076);padding:0;overflow:visible}
+  .card.model img{object-fit:cover;object-position:50% 0}
+  @media (max-width:980px){ .nav-btn{top:auto;bottom:calc(var(--lh) * .5 + 90px);width:44px;height:44px;margin-top:0;font-size:28px} }
+  .piece.photo .thumb img{object-fit:cover;object-position:50% 20%;height:100%}
 </style>
 </head>
 <body class="gated">
@@ -888,7 +906,7 @@
         <div class="intro">
           <span class="eyebrow">Colección Otoño · Invierno 2026</span>
           <h1>Pruébate <em>el look.</em></h1>
-          <p>Combina el medio cierre con el cargo drill. Elige tus tallas y pide el look completo.</p>
+          <p>Nueva colección: camisa boxy fit. Elige tus tallas y pide el look completo.</p>
           <nav class="rooms" aria-label="Secciones del catálogo">
             <a href="#looks" class="on" aria-current="true"><b>01</b>Looks</a>
             <a href="#ropa"><b>02</b>Ropa</a>
@@ -897,11 +915,10 @@
           </nav>
         </div>
         <div class="track"></div>
-        <div class="dot" aria-hidden="true"></div>
         <div class="footbar">
           <span class="num" aria-live="polite"><b class="n">01</b> / <span class="t">01</span></span>
           <span class="bar"><i></i></span>
-          <span class="hint"><span class="h-desk">Mueve el mouse para recorrer los looks</span><span class="h-touch">Desliza para ver más looks · toca para ver el detalle</span></span>
+          <span class="hint"><span class="h-desk">Usa las flechas ‹ › para ver los looks</span><span class="h-touch">Desliza para ver más looks · toca para ver el detalle</span></span>
         </div>
       </div>
       <aside class="panel" aria-labelledby="panelTitle">
@@ -929,11 +946,10 @@
           </nav>
         </div>
         <div class="track"></div>
-        <div class="dot" aria-hidden="true"></div>
         <div class="footbar">
           <span class="num" aria-live="polite"><b class="n">01</b> / <span class="t">01</span></span>
           <span class="bar"><i></i></span>
-          <span class="hint"><span class="h-desk">Mueve el mouse para recorrer las prendas</span><span class="h-touch">Desliza para ver más prendas · toca para ver el detalle</span></span>
+          <span class="hint"><span class="h-desk">Usa las flechas ‹ › para ver las prendas</span><span class="h-touch">Desliza para ver más prendas · toca para ver el detalle</span></span>
         </div>
       </div>
       <aside class="panel" aria-labelledby="ropaTitle">
@@ -961,11 +977,10 @@
           </nav>
         </div>
         <div class="track"></div>
-        <div class="dot" aria-hidden="true"></div>
         <div class="footbar">
           <span class="num" aria-live="polite"><b class="n">01</b> / <span class="t">01</span></span>
           <span class="bar"><i></i></span>
-          <span class="hint"><span class="h-desk">Mueve el mouse para recorrer los accesorios</span><span class="h-touch">Desliza para ver más accesorios · toca para ver el detalle</span></span>
+          <span class="hint"><span class="h-desk">Usa las flechas ‹ › para ver los accesorios</span><span class="h-touch">Desliza para ver más accesorios · toca para ver el detalle</span></span>
         </div>
       </div>
       <aside class="panel" aria-labelledby="accesoriosTitle">
@@ -993,11 +1008,10 @@
           </nav>
         </div>
         <div class="track"></div>
-        <div class="dot" aria-hidden="true"></div>
         <div class="footbar">
           <span class="num" aria-live="polite"><b class="n">01</b> / <span class="t">01</span></span>
           <span class="bar"><i></i></span>
-          <span class="hint"><span class="h-desk">Mueve el mouse para recorrer los perfumes</span><span class="h-touch">Desliza para ver más perfumes · toca para ver el detalle</span></span>
+          <span class="hint"><span class="h-desk">Usa las flechas ‹ › para ver los perfumes</span><span class="h-touch">Desliza para ver más perfumes · toca para ver el detalle</span></span>
         </div>
       </div>
       <aside class="panel" aria-labelledby="perfumesTitle">
@@ -1065,7 +1079,7 @@
 <!-- datos.js se pide siempre fresco: así los cambios del panel se ven apenas se publican -->
 <script>document.write('<script src="datos.js?v=' + Date.now() + '"><\/script>');</script>
 <script>if (!window.IVORY_DATOS) document.write('<script src="datos.js"><\/script>');</script>
-<script src="looks.js?v=20261212e"></script>
+<script src="looks.js?v=20261215a"></script>
 <script src="ui.js?v=20261212"></script>
 </body>
 </html>
