@@ -20,7 +20,6 @@ const LOOKS = D.looks || [];
 const ROPA = (D.ropa || []).filter(p => p.colors && p.colors.length);
 const ACCESORIOS = D.accesorios || [];
 const PERFUMES = D.perfumes || [];
-const PACKS = (D.packs || []).filter(pk => PRENDAS[pk.prenda]);
 
 /* ---------- Stock de suéter y cargo ---------- */
 const color = (kind, id) => PRENDAS[kind].colors.find(c => c.id === id) || { id, name: id, img: '', agotado: true };
@@ -72,7 +71,7 @@ ROPA.forEach(p => PRODUCTS.push({ cat: 'ropa', id: p.id || slug(p.name), name: p
   sizes: p.sizes || [], sizeOut: t => (p.tallasAgotadas || []).includes(t),
   colors: p.colors.map(c => ({ ...c, agotado: !!c.agotado })),
   agotado: p.agotado || p.colors.every(c => c.agotado) || (p.sizes?.length > 0 && p.sizes.every(t => (p.tallasAgotadas || []).includes(t))) }));
-['sueter', 'cargo'].forEach(k => {
+['sueter'].forEach(k => {
   const P = PRENDAS[k]; if (!P) return;
   PRODUCTS.push({ cat: 'ropa', id: k, name: P.label, detail: `Tallas ${P.sizes.join(' · ')}`, price: P.price, sizes: P.sizes, sizeOut: t => sizeOut(k, t),
     desc: k === 'sueter' ? 'Suéter de punto con medio cierre y cuello alto. Combínalo con el cargo drill o el baggy.'
@@ -229,20 +228,16 @@ const toTop = () => scrollTo({ top: shop.getBoundingClientRect().top + scrollY -
 const crumbs = items => `<nav class="crumbs" aria-label="Ruta">${items.map((it, k) => k < items.length - 1 ? `<a href="${it[1]}">${esc(it[0])}</a><span aria-hidden="true">›</span>` : `<span aria-current="page">${esc(it[0])}</span>`).join('')}</nav>`;
 
 /* ---------- INICIO: publicidad + categorías ---------- */
-const sueterImg = PRENDAS.sueter ? PRENDAS.sueter.colors[0]?.img : '';
 const BANNERS = (D.banners && D.banners.length ? D.banners : [
   { img: 'img/looks/boxy-negro.jpg', eyebrow: 'Nueva colección', title: 'Camisa <em>Boxy Fit</em>', text: 'Corte amplio, cuello camisero y tela texturizada. Gíralo en 360° y arma tu look.', cta: 'Ver el look', href: '#p/looks/look-0', label: 'Camisa Boxy Fit' },
   { img: 'img/ropa/baggy/azul-oscuro-frente.jpg', eyebrow: 'Denim', title: 'Pantalón <em>baggy</em>', text: 'Corte ancho en cinco lavados: azul vintage, celeste, gris lavado, gris topo y negro.', cta: 'Elegir mi color', href: '#p/ropa/baggy', label: 'Pantalón baggy' },
-  { img: sueterImg, eyebrow: 'Oferta', title: 'Llévate más, <em>paga menos.</em>', text: 'Packs de suéteres y pantalones combinando colores y tallas.', cta: 'Ver packs', href: '#ofertas', label: 'Packs y ofertas', cut: true },
+  { img: 'img/perfumes/khamrah.jpg', eyebrow: 'Fragancias', title: 'Perfumes que <em>dejan huella.</em>', text: 'Khamrah de Lattafa y nuestras fragancias propias, para el día y la noche.', cta: 'Ver perfumes', href: '#perfumes', label: 'Perfumes' },
 ]).filter(b => b.img);
 const imgOf = (cat, idx = 0) => inCat(cat)[idx]?.colors[0].img;
 const TILES = [
-  { label: 'Looks', href: '#looks', img: imgOf('looks'), tone: 'light', pos: '50% 12%' },
-  { label: 'Ropa', href: '#ropa', img: imgOf('ropa'), tone: 'dark' },
+  { label: 'Ropa', href: '#ropa', img: imgOf('ropa'), tone: 'dark', wide: true },
   { label: 'Accesorios', href: '#accesorios', img: (ACCESORIOS.find(a => /reloj/i.test(a.name)) || ACCESORIOS[0])?.img, tone: 'dark' },
-  { label: 'Perfumes', href: '#perfumes', img: imgOf('perfumes'), tone: 'light' },
-  { label: 'Lo nuevo', href: '#p/looks/look-0', img: 'img/looks/boxy-camisa.jpg', tone: 'light' },
-  { label: 'Packs y ofertas', href: '#ofertas', img: sueterImg, tone: 'dark', cut: true },
+  { label: 'Perfumes', href: '#perfumes', img: imgOf('perfumes'), tone: 'dark' },
 ].filter(t => t.img);
 
 function homeView() {
@@ -258,7 +253,7 @@ function homeView() {
         <button type="button" class="hero-nav prev" aria-label="Anterior">‹</button><button type="button" class="hero-nav next" aria-label="Siguiente">›</button>` : ''}
     </section>
     <section class="tiles" aria-label="Categorías">
-      ${TILES.map((t, k) => `<a class="tile ${t.tone}${k % 2 ? ' r' : ''}${t.cut ? ' cut' : ''}" href="${esc(t.href)}">
+      ${TILES.map((t, k) => `<a class="tile ${t.tone}${t.wide ? ' wide' : ''}${t.cut ? ' cut' : ''}" href="${esc(t.href)}">
         <span class="tile-l">${esc(t.label)} ${ARROW}</span><img src="${esc(t.img)}" alt="" loading="lazy" style="${t.pos ? `object-position:${t.pos}` : ''}"></a>`).join('')}
     </section>`;
   // carrusel de publicidad
@@ -483,23 +478,6 @@ renderBag();
 /* =====================================================================
    OFERTA (packs), ENLACES DE WHATSAPP Y VISTA PREVIA DEL PANEL
    ===================================================================== */
-const groups = $('#groups');
-if (groups) groups.innerHTML = PACKS.map(pk => {
-  const P = PRENDAS[pk.prenda], out = P.agotado || allSizesOut(pk.prenda) || P.colors.every(c => colorOut(pk.prenda, c.id));
-  const sizes = P.sizes.filter(t => !sizeOut(pk.prenda, t));
-  return `<div class="group${out ? ' sold' : ''}"><h3>${esc(P.label)}<small>${out ? 'Agotado por ahora' : `Tallas ${sizes.map(esc).join(' · ')}`}</small></h3><div class="tiers">${
-  pk.tiers.map(k => {
-    const unit = pk.unit[k.n === 1 ? 0 : 1];
-    return `<article class="tier${k.best ? ' best' : ''}">${out ? '<span class="tag">Agotado</span>' : k.tag ? `<span class="tag">${esc(k.tag)}</span>` : ''}
-      <span class="qty">${k.n} ${esc(unit)}</span>
-      <span class="amt"><small>S/</small>${k.total}</span>
-      <span class="each">${k.n === 1 ? 'Precio regular' : `S/ ${(k.total / k.n).toFixed(2)} cada uno · combina colores`}</span>
-      ${out ? '<span class="btn ghost is-off">Agotado</span>'
-        : `<a class="btn${k.best ? '' : ' ghost'}" target="_blank" rel="noopener" href="${waLink(`Hola IVORY, quiero ${k.n} ${unit} ${pk.name} (S/ ${k.total}).\nColor(es): \nTalla(s): `)}">Pedir por WhatsApp <span class="arr"></span></a>`}
-    </article>`;
-  }).join('')}</div></div>`;
-}).join('');
-
 if (preview) {
   const bar = document.createElement('div');
   bar.className = 'preview-bar';

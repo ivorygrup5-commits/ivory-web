@@ -271,3 +271,88 @@ html.bag-open,html.bag-open body{overflow:hidden}
   .tile-l{font-size:10px;letter-spacing:.18em}
 }
 @media (prefers-reduced-motion:reduce){ .shop-view.enter,.hero-slide,.hero-ph img{animation:none;transition:none} }
+
+/* =====================================================================
+   TEMA PREMIUM — negro espresso, oro champán y marfil
+   (sobrescribe la paleta clara de arriba)
+   ===================================================================== */
+.shop,.bag{
+  --t-bg:#0e0a08; --t-card:#17110e; --t-ink:#f3ece2; --t-ink2:#d6cabb; --t-mute:#9a8b7c;
+  --t-line:rgba(217,183,124,.14); --t-line2:rgba(217,183,124,.32);
+  --t-gold:#d9b77c; --t-gold2:#f1dcb3; --t-red:#e38a7e;
+  --t-oro:linear-gradient(100deg,#8a6430 0%,#d9b77c 32%,#f4e2bd 50%,#c79a55 70%,#8a6430 100%);
+}
+.shop{background:radial-gradient(ellipse 90% 50% at 50% 0%,rgba(184,135,63,.10),transparent 70%),linear-gradient(#120c0a,#0b0807);border-bottom-color:rgba(217,183,124,.14)}
+.shop .s-eyebrow{color:var(--t-gold)}
+.shop .s-brand{color:var(--t-gold);opacity:.85}
+
+/* botones: oro sobre negro */
+.shop .sbtn,.bag .sbtn{background:var(--t-oro);background-size:200% 100%;background-position:0 0;border-color:transparent;color:#1a1210;font-weight:500;
+  box-shadow:0 10px 24px -14px rgba(217,183,124,.55),inset 0 1px 0 rgba(255,255,255,.35);transition:background-position .6s var(--ease),transform .2s,opacity .2s}
+.shop .sbtn:hover,.bag .sbtn:hover{background-position:100% 0;filter:none}
+.shop .sbtn.ghost,.bag .sbtn.ghost{background:transparent;color:var(--t-ink);border-color:var(--t-line2);box-shadow:none}
+.shop .sbtn.ghost:hover{border-color:var(--t-gold);color:var(--t-gold2);background:rgba(217,183,124,.06)}
+
+/* banner y categorías */
+.hero{border:1px solid rgba(217,183,124,.18);box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+.tile{background:#1c1512;border:1px solid rgba(217,183,124,.16);box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
+.tile::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(10,6,5,0) 55%,rgba(10,6,5,.45))}
+.tile.dark::before{background:linear-gradient(rgba(12,8,6,.82),rgba(12,8,6,0))}
+.tile-l{color:#f3ece2!important;font-weight:400}
+.tile-l .ico-arr{color:var(--t-gold)}
+.tile:hover{border-color:rgba(217,183,124,.45)}
+.tiles{grid-template-columns:repeat(3,1fr)}
+
+/* listado */
+.cat-head h2,.rel h3{color:var(--t-ink)}
+.cat-tabs a{color:var(--t-ink2);border-color:var(--t-line2)}
+.cat-tabs a:hover{border-color:var(--t-gold);color:var(--t-gold2)}
+.cat-tabs a.on{background:var(--t-oro);border-color:transparent;color:#1a1210}
+.chip{background:var(--t-card);color:var(--t-ink);border-color:var(--t-line2)}
+.chip.on{border-color:var(--t-gold);box-shadow:inset 0 0 0 1px var(--t-gold);color:var(--t-gold2)}
+.chip select{color:var(--t-ink);background:var(--t-card)}
+.pcard{background:linear-gradient(#1a1310,#140f0c);border-color:var(--t-line)}
+.pcard:hover{border-color:rgba(217,183,124,.4);box-shadow:0 26px 50px -28px rgba(0,0,0,.95),0 0 0 1px rgba(217,183,124,.12)}
+.pcard-ph{background:radial-gradient(circle at 50% 40%,#f3ece2,#ddd0bd)}
+.pcard-tx h3{color:var(--t-ink);font-weight:400}
+.pcard-pr{color:var(--t-gold2);font-family:var(--display);font-weight:500;font-size:24px;letter-spacing:.01em}
+.ptag{background:rgba(14,10,8,.82);border:1px solid rgba(217,183,124,.4);color:var(--t-gold2)}
+.card-sw button.on{box-shadow:0 0 0 2px var(--t-card),0 0 0 3px var(--t-gold)}
+
+/* ficha de producto */
+.pd-main,.pd-thumbs button,.sw button{background:radial-gradient(circle at 50% 40%,#f3ece2,#ddd0bd)}
+.pd-main{border:1px solid var(--t-line)}
+.pd-thumbs button.on{box-shadow:0 0 0 2px var(--t-gold)}
+.pd-brand{color:var(--t-ink2)}
+.pd-brand b{color:var(--t-gold)}
+.sw button.on{box-shadow:0 0 0 2px var(--t-bg),0 0 0 4px var(--t-gold)}
+.shop .sizes button{background:var(--t-card);color:var(--t-ink);border-color:var(--t-line2)}
+.shop .sizes button:hover:not(:disabled){border-color:var(--t-gold)}
+.shop .sizes button.on{background:var(--t-oro);border-color:transparent;color:#1a1210;font-weight:500}
+.shop .sizes button.no{background:transparent;color:#5e5249;border-color:rgba(217,183,124,.1)}
+.pd-price strong{color:var(--t-gold2);font-family:var(--display);font-weight:500;font-size:clamp(34px,3vw,44px)}
+.shop .qty,.bag .qty{background:var(--t-card);border-color:var(--t-line2)}
+.shop .qty button,.bag .qty button{color:var(--t-ink)}
+.shop .qty span,.bag .qty span{color:var(--t-ink)}
+.pd-nav{background:rgba(14,10,8,.75);color:var(--t-gold2);border:1px solid rgba(217,183,124,.35)}
+.tgl input{accent-color:#d9b77c}
+.part-h img{background:#e9e0d3}
+.pd-more summary{color:var(--t-ink)}
+.crumbs a{color:var(--t-ink2);text-decoration-color:var(--t-line2)}
+@media (max-width:980px){
+  .pd-buy{background:rgba(14,10,8,.94);border-top-color:var(--t-line2);box-shadow:0 -14px 30px -18px rgba(0,0,0,.9)}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .tile.wide{grid-column:1/-1;aspect-ratio:2/1}
+}
+
+/* bolsa */
+.bag{background:linear-gradient(#17110e,#0e0a08);color:var(--t-ink);border-left:1px solid var(--t-line2);box-shadow:-30px 0 60px -20px rgba(0,0,0,.9)}
+.bag header,.bag-item{border-color:var(--t-line)}
+.bag h2,.bag-x,.bag-item h3{color:var(--t-ink)}
+.bag h2 em{color:var(--t-gold)}
+.bag-item p,.bag-rm,.bag-clear,.bag footer small,.bag-empty{color:var(--t-mute)}
+.bag-item .s-brand{color:var(--t-gold)}
+.bag-ph{background:radial-gradient(circle at 50% 40%,#f3ece2,#ddd0bd)}
+.bag-row strong,.bag-total strong{color:var(--t-gold2)}
+.bag footer{background:#120d0b;border-top-color:var(--t-line2)}
+.toast{border:1px solid rgba(217,183,124,.35)}
