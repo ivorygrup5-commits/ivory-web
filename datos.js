@@ -107,7 +107,16 @@ window.IVORY_DATOS = {
     {
       "name": "Boxy Fit",
       "foto": "img/looks/360/f0.jpg",
-      "giro": ["img/looks/360/f0.jpg", "img/looks/360/f1.jpg", "img/looks/360/f2.jpg", "img/looks/360/f3.jpg", "img/looks/360/f4.jpg", "img/looks/360/f5.jpg", "img/looks/360/f6.jpg", "img/looks/360/f7.jpg"],
+      "giro": [
+        "img/looks/360/f0.jpg",
+        "img/looks/360/f1.jpg",
+        "img/looks/360/f2.jpg",
+        "img/looks/360/f3.jpg",
+        "img/looks/360/f4.jpg",
+        "img/looks/360/f5.jpg",
+        "img/looks/360/f6.jpg",
+        "img/looks/360/f7.jpg"
+      ],
       "detalle": "img/looks/boxy-negro.jpg",
       "piezas": [
         {
@@ -313,7 +322,7 @@ window.IVORY_DATOS = {
     {
       "id": "baggy",
       "name": "Pantalón baggy",
-      "detail": "Denim gris lavado · corte ancho",
+      "detail": "Denim · corte ancho · 5 lavados",
       "price": null,
       "sizes": [
         "28",
@@ -323,12 +332,42 @@ window.IVORY_DATOS = {
       ],
       "tallasAgotadas": [],
       "agotado": false,
-      "desc": "Jean de corte ancho y caída relajada en gris lavado. Cómodo, urbano y fácil de combinar con el medio cierre.",
+      "desc": "Jean de corte ancho y caída relajada, con lavado degradado en muslos y bigotes en la cadera. Cinco tonos para combinar con todo.",
       "colors": [
+        {
+          "id": "azul-vintage",
+          "name": "Azul vintage",
+          "img": "img/ropa/baggy/azul-oscuro-frente.jpg",
+          "vistas": [
+            "img/ropa/baggy/azul-oscuro-frente.jpg",
+            "img/ropa/baggy/azul-oscuro-espalda.jpg"
+          ],
+          "foto": "img/ropa/baggy/azul-oscuro.jpg",
+          "agotado": false
+        },
+        {
+          "id": "celeste",
+          "name": "Celeste",
+          "img": "img/ropa/baggy/celeste.jpg",
+          "agotado": false
+        },
         {
           "id": "gris",
           "name": "Gris lavado",
           "img": "img/ropa/baggy-gris.jpg",
+          "agotado": false,
+          "foto": "img/ropa/baggy/gris-oscuro.jpg"
+        },
+        {
+          "id": "topo",
+          "name": "Gris topo",
+          "img": "img/ropa/baggy/topo.jpg",
+          "agotado": false
+        },
+        {
+          "id": "negro",
+          "name": "Negro",
+          "img": "img/ropa/baggy/negro.jpg",
           "agotado": false
         }
       ]

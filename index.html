@@ -841,6 +841,19 @@
     transition:opacity .4s;animation:tipPulse 2.4s ease-in-out infinite}
   .card.spin.used .spin-tip{opacity:0}
   @keyframes tipPulse{50%{opacity:.55}}
+  /* giro frente ↔ espalda de las prendas */
+  .card .spin-tip{display:none}
+  .card.flip{cursor:grab;touch-action:pan-y}
+  .card.flip .spin-tip{display:block}
+  .card.flip.spinning{cursor:grabbing}
+  .card.flip img{backface-visibility:visible;will-change:transform}
+  /* galería de fotos en el panel de Ropa */
+  .pics{display:flex;gap:8px;margin:10px 0 4px}
+  .pics button{position:relative;width:54px;height:66px;padding:0;border:1px solid var(--hair);background:#261b16;cursor:pointer;overflow:hidden;opacity:.6;transition:opacity .2s,border-color .2s}
+  .pics button img{width:100%;height:100%;object-fit:cover;display:block}
+  .pics button span{position:absolute;left:0;right:0;bottom:0;font-size:7.5px;letter-spacing:.12em;text-transform:uppercase;background:rgba(26,18,16,.75);color:var(--ivory);padding:2px 0;text-align:center}
+  .pics button.on,.pics button:hover{opacity:1;border-color:var(--templado-2)}
+  @media (max-width:560px){ .spin-tip{font-size:7.5px;letter-spacing:.12em;padding:6px 9px;max-width:92%;white-space:normal;text-align:center} }
 </style>
 </head>
 <body class="gated">
@@ -1088,7 +1101,7 @@
 <!-- datos.js se pide siempre fresco: así los cambios del panel se ven apenas se publican -->
 <script>document.write('<script src="datos.js?v=' + Date.now() + '"><\/script>');</script>
 <script>if (!window.IVORY_DATOS) document.write('<script src="datos.js"><\/script>');</script>
-<script src="looks.js?v=20261215b"></script>
+<script src="looks.js?v=20261216a"></script>
 <script src="ui.js?v=20261212"></script>
 </body>
 </html>

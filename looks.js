@@ -497,8 +497,49 @@ function productRoom(id, items, category) {
   const room = createRoom(sec, ROPA, {
     gapK: 1.12,
     render: (p, i) => `<figure class="card${itemOut(p) ? ' sold' : ''}" role="button" tabindex="-1" aria-label="${esc(p.name)}${itemOut(p) ? ' (agotado)' : ''}"><span class="shadow"></span>
-      <img src="${esc(cur(i).img)}" alt="${esc(p.name)}" loading="lazy" decoding="async"><figcaption>${esc(p.name)}</figcaption>${itemOut(p) ? '<span class="soldtag">Agotado</span>' : ''}</figure>`,
+      <img src="${esc(cur(i).img)}" alt="${esc(p.name)}" loading="lazy" decoding="async" draggable="false"><figcaption>${esc(p.name)}</figcaption>${itemOut(p) ? '<span class="soldtag">Agotado</span>' : ''}
+      <span class="spin-tip" aria-hidden="true">↔ Arrastra para ver la espalda</span></figure>`,
     onActive: i => show(i, true),
+  });
+
+  /* ---------- Giro de la prenda (frente ↔ espalda) ----------
+     Si el color tiene «vistas» [frente, espalda], al arrastrar la prenda gira en 3D
+     y a mitad de vuelta muestra la espalda. Al soltar se acomoda de frente o de espalda. */
+  const views = i => cur(i).vistas || [];
+  const turn = ROPA.map(() => 0);
+  const figs = [...sec.querySelectorAll('.track .card')];
+  function paint(i, ang, smooth) {
+    const fig = figs[i], img = $('img', fig), v = views(i);
+    fig.classList.toggle('flip', v.length > 1);
+    if (v.length < 2) { img.style.transform = ''; return; }
+    const n = ((ang % 360) + 360) % 360, back = n > 90 && n < 270;
+    const src = back ? v[1] : v[0];
+    if (img.getAttribute('src') !== src) img.src = src;
+    img.style.transition = smooth ? 'transform .45s cubic-bezier(.2,.7,.2,1)' : 'none';
+    img.style.transform = `perspective(1100px) rotateY(${ang.toFixed(1)}deg)${back ? ' scaleX(-1)' : ''}`;
+  }
+  function resetTurn(i) { turn[i] = 0; const v = views(i); figs[i].querySelector('img').src = v[0] || cur(i).img; paint(i, 0, false); }
+  figs.forEach((fig, i) => {
+    paint(i, 0, false);
+    views(i).forEach(u => { const im = new Image(); im.src = u; });
+    let drag = null, moved = false;
+    fig.addEventListener('pointerdown', e => {
+      if (i !== room.active || views(i).length < 2 || e.button > 0) return;
+      e.stopPropagation();   // no mueve la fila
+      drag = { x: e.clientX, a: turn[i] }; moved = false;
+      fig.setPointerCapture(e.pointerId); fig.classList.add('spinning', 'used');
+    });
+    fig.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) moved = true;
+      turn[i] = drag.a + dx * 0.6; paint(i, turn[i], false);
+    });
+    const end = () => {
+      if (!drag) return; drag = null; fig.classList.remove('spinning');
+      turn[i] = Math.round(turn[i] / 180) * 180; paint(i, turn[i], true);   // queda de frente o de espalda
+    };
+    fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
+    fig.addEventListener('click', e => { if (moved) { e.stopPropagation(); moved = false; } });
   });
   if (!ROPA.length) return;
   sheetHeroFor.ropa = i => photoStory(ROPA[i], cur(i).img, 'Ropa');
@@ -508,7 +549,10 @@ function productRoom(id, items, category) {
   function show(i, animate) {
     const p = ROPA[i], s = st[i], c = cur(i), out = itemOut(p);
     $('.p-name', pan).textContent = p.name;
+    const pics = [...new Set([c.img, ...(c.vistas || []), c.foto].filter(Boolean))];
+    const labels = u => (c.vistas || []).indexOf(u) === 1 ? 'Espalda' : u === c.foto ? 'Foto real' : 'Frente';
     box.innerHTML = `<div class="ph"><img src="${esc(c.img)}" alt="${esc(p.name)} ${esc(c.name)}"></div>
+      ${pics.length > 1 ? `<div class="pics" role="group" aria-label="Fotos">${pics.map((u, n) => `<button type="button" data-pic="${esc(u)}" class="${n ? '' : 'on'}" aria-label="${labels(u)}" title="${labels(u)}"><img src="${esc(u)}" alt=""><span>${labels(u)}</span></button>`).join('')}</div>` : ''}
       <span class="eyebrow">IVORY · Ropa${p.detail ? ' · ' + esc(p.detail) : ''}</span>
       <h3>${esc(p.name)}</h3>
       ${p.price ? `<div class="pp">S/ ${p.price}</div>` : ''}
@@ -545,10 +589,16 @@ function productRoom(id, items, category) {
   }
   box.addEventListener('click', e => {
     const i = room.active, s = st[i], p = ROPA[i];
+    const pb = e.target.closest('[data-pic]');
+    if (pb) {   // galería: cambia la foto grande del panel
+      $('.ph img', box).src = pb.dataset.pic;
+      box.querySelectorAll('[data-pic]').forEach(b => b.classList.toggle('on', b === pb));
+      return;
+    }
     const cb = e.target.closest('[data-c]:not([disabled])'), sb = e.target.closest('[data-size]:not([disabled])'), qb = e.target.closest('[data-q]');
     if (cb) {
       s.c = +cb.dataset.c;
-      const img = sec.querySelectorAll('.track .card img')[i]; if (img) img.src = cur(i).img;
+      resetTurn(i);   // la prenda del centro cambia al color elegido (y vuelve de frente)
     } else if (sb) s.size = s.size === sb.dataset.size ? null : sb.dataset.size;
     else if (qb) s.q = Math.max(1, Math.min(9, s.q + +qb.dataset.q));
     else return;
