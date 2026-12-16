@@ -2,7 +2,7 @@
 
 > IVORY es una marca peruana de moda masculina ("Viste lo extraordinario"). Vende online suéteres medio cierre, pantalones cargo drill, accesorios de cuero y perfumes. Los pedidos se hacen por WhatsApp con atención personalizada y hay envíos a Lima y a todas las provincias del Perú.
 
-- Catálogo: https://dchuaquisto-ops.github.io/ivory-catalogo/
+- Catálogo: https://ivorygrup5-commits.github.io/ivory-web/
 - WhatsApp de ventas: +51 928 696 022 (https://wa.me/51928696022)
 - País: Perú · Moneda: soles (PEN)
 
