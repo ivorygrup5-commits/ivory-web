@@ -336,12 +336,38 @@ const looksRoom = createRoom($('#looks'), LOOKS, {
   render: (l, i) => {
     const out = lookOut(i), tag = out ? `<span class="soldtag">${allOut(i) ? 'Agotado' : 'Pieza agotada'}</span>` : '';
     const label = `Look ${esc(l.name)}: ${PIECES[i].map(p => esc(pieceName(p))).join(' y ')}${out ? ' (agotado)' : ''}`;
-    if (l.foto) return `<figure class="card model${allOut(i) ? ' sold' : ''}" role="button" tabindex="-1" aria-label="${label}"><span class="shadow"></span>
-      <img src="${esc(l.foto)}" alt="Modelo con el look ${esc(l.name)}" decoding="async"><figcaption>Look ${esc(l.name)}</figcaption>${tag}</figure>`;
+    if (l.foto) return `<figure class="card model${l.giro?.length > 1 ? ' spin' : ''}${allOut(i) ? ' sold' : ''}" role="button" tabindex="-1" aria-label="${label}"><span class="shadow"></span>
+      <img src="${esc(l.foto)}" alt="Modelo con el look ${esc(l.name)}" decoding="async" draggable="false"><figcaption>Look ${esc(l.name)}</figcaption>${tag}
+      ${l.giro?.length > 1 ? '<span class="spin-tip" aria-hidden="true">↔ Arrastra para girar 360°</span>' : ''}</figure>`;
     return `<div class="look${allOut(i) ? ' sold' : ''}" role="button" tabindex="-1" aria-label="${label}">
     <span class="shadow"></span><span class="wall">${figureHTML(l)}</span>${figureHTML(l)}${tag}</div>`;
   },
   onActive: showLook,
+});
+
+/* ---------- Giro 360° del modelo ----------
+   Si el look tiene «giro» (fotos del modelo dando la vuelta, en orden), al arrastrar
+   el modelo a los lados con el mouse o el dedo gira 360°. */
+document.querySelectorAll('#looks .card.spin').forEach(fig => {
+  const i = +fig.dataset.i, frames = LOOKS[i].giro, img = $('img', fig), N = frames.length;
+  frames.forEach(s => { const im = new Image(); im.src = s; });   // precarga: el giro va fluido
+  let st = null, f = 0, moved = false;
+  const set = n => { if (!Number.isFinite(n)) return; const k = ((n % N) + N) % N; if (k !== f) { f = k; img.src = frames[f]; } };
+  fig.addEventListener('pointerdown', e => {
+    if (i !== looksRoom.active || e.button > 0) return;
+    e.stopPropagation();   // no mueve la fila de looks
+    st = { x: e.clientX, f }; moved = false;
+    fig.setPointerCapture(e.pointerId); fig.classList.add('spinning', 'used');
+  });
+  fig.addEventListener('pointermove', e => {
+    if (!st) return;
+    const dx = e.clientX - st.x; if (Math.abs(dx) > 5) moved = true;
+    set(st.f + Math.round(dx / Math.max(40, fig.offsetWidth / 5)));
+  });
+  const end = () => { if (st) { st = null; fig.classList.remove('spinning'); } };
+  fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
+  fig.addEventListener('click', e => { if (moved) { e.stopPropagation(); moved = false; } });   // arrastrar no abre la ficha
+  fig.addEventListener('keydown', e => { if (e.key === 'ArrowUp') set(f + 1); });
 });
 
 sheetHeroFor.looks = i => {

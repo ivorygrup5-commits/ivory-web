@@ -106,7 +106,8 @@ window.IVORY_DATOS = {
   "looks": [
     {
       "name": "Boxy Fit",
-      "foto": "img/looks/boxy-negro-modelo.jpg",
+      "foto": "img/looks/360/f0.jpg",
+      "giro": ["img/looks/360/f0.jpg", "img/looks/360/f1.jpg", "img/looks/360/f2.jpg", "img/looks/360/f3.jpg", "img/looks/360/f4.jpg", "img/looks/360/f5.jpg", "img/looks/360/f6.jpg", "img/looks/360/f7.jpg"],
       "detalle": "img/looks/boxy-negro.jpg",
       "piezas": [
         {

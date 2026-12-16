@@ -828,10 +828,19 @@
   .nav-btn:disabled{opacity:.22;cursor:default}
   .tryon.single .footbar .bar,.tryon.single .footbar .hint{visibility:hidden}
   /* look con foto de modelo */
-  .card.model{height:calc(var(--lh) * .9);width:calc(var(--lh) * .9 * .4076);padding:0;overflow:visible}
+  .card.model{height:calc(var(--lh) * .9);width:calc(var(--lh) * .9 * .5);padding:0;overflow:visible}
   .card.model img{object-fit:cover;object-position:50% 0}
   @media (max-width:980px){ .nav-btn{top:auto;bottom:calc(var(--lh) * .5 + 90px);width:44px;height:44px;margin-top:0;font-size:28px} }
   .piece.photo .thumb img{object-fit:cover;object-position:50% 20%;height:100%}
+  /* giro 360° del modelo */
+  .card.spin{cursor:grab;touch-action:pan-y}
+  .card.spin.spinning{cursor:grabbing}
+  .card.spin img{user-select:none;-webkit-user-select:none}
+  .spin-tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;z-index:4;padding:7px 12px;
+    background:rgba(26,18,16,.72);border:1px solid rgba(217,183,124,.45);color:var(--templado-2);font-size:9px;letter-spacing:.24em;text-transform:uppercase;
+    transition:opacity .4s;animation:tipPulse 2.4s ease-in-out infinite}
+  .card.spin.used .spin-tip{opacity:0}
+  @keyframes tipPulse{50%{opacity:.55}}
 </style>
 </head>
 <body class="gated">
@@ -1079,7 +1088,7 @@
 <!-- datos.js se pide siempre fresco: así los cambios del panel se ven apenas se publican -->
 <script>document.write('<script src="datos.js?v=' + Date.now() + '"><\/script>');</script>
 <script>if (!window.IVORY_DATOS) document.write('<script src="datos.js"><\/script>');</script>
-<script src="looks.js?v=20261215a"></script>
+<script src="looks.js?v=20261215b"></script>
 <script src="ui.js?v=20261212"></script>
 </body>
 </html>
