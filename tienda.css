@@ -356,3 +356,20 @@ html.bag-open,html.bag-open body{overflow:hidden}
 .bag-row strong,.bag-total strong{color:var(--t-gold2)}
 .bag footer{background:#120d0b;border-top-color:var(--t-line2)}
 .toast{border:1px solid rgba(217,183,124,.35)}
+
+/* =====================================================================
+   ANUNCIO EN IMAGEN (banner con la pieza publicitaria completa)
+   ===================================================================== */
+.hero.is-ad{aspect-ratio:auto;min-height:0;height:min(80vh,760px);background:#0b0807}
+.hero-slide.ad{display:block;background:#0b0807;overflow:hidden}
+.ad-bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(34px) brightness(.45) saturate(1.2);transform:scale(1.05)}
+.ad-img{position:relative;display:block;height:100%;width:auto;max-width:100%;margin:0 auto;object-fit:contain;
+  box-shadow:0 0 0 1px rgba(217,183,124,.25),0 30px 80px -20px rgba(0,0,0,.9)}
+@media (max-width:980px){
+  .hero.is-ad{height:auto}
+  .hero.is-ad .hero-track{position:relative}
+  .hero-slide.ad{position:relative}
+  .hero-slide.ad:not(.on){position:absolute;inset:0}
+  .ad-bg{display:none}
+  .ad-img{width:100%;height:auto;box-shadow:none}
+}

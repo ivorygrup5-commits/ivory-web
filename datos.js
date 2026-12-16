@@ -217,6 +217,15 @@ window.IVORY_DATOS = {
       "desc": "Dulce, especiada y duradera. Una fragancia envolvente y sofisticada que deja huella."
     },
     {
+      "id": "atomizador",
+      "name": "Atomizador de perfume",
+      "detail": "Recargable · de bolsillo",
+      "price": null,
+      "img": "img/perfumes/atomizador.jpg",
+      "agotado": false,
+      "desc": "Mini atomizador recargable para llevar tu perfume a todas partes. Llénalo con tu Khamrah y retoca tu aroma en cualquier momento. Promoción: llévalo gratis al comprar tu conjunto de ropa (stock limitado)."
+    },
+    {
       "id": "perfume-1",
       "name": "Noir",
       "detail": "Amaderado · 100 ml",

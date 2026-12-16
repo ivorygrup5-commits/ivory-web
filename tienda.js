@@ -229,9 +229,7 @@ const crumbs = items => `<nav class="crumbs" aria-label="Ruta">${items.map((it, 
 
 /* ---------- INICIO: publicidad + categorías ---------- */
 const BANNERS = (D.banners && D.banners.length ? D.banners : [
-  { img: 'img/looks/boxy-negro.jpg', eyebrow: 'Nueva colección', title: 'Camisa <em>Boxy Fit</em>', text: 'Corte amplio, cuello camisero y tela texturizada. Gíralo en 360° y arma tu look.', cta: 'Ver el look', href: '#p/looks/look-0', label: 'Camisa Boxy Fit' },
-  { img: 'img/ropa/baggy/azul-oscuro-frente.jpg', eyebrow: 'Denim', title: 'Pantalón <em>baggy</em>', text: 'Corte ancho en cinco lavados: azul vintage, celeste, gris lavado, gris topo y negro.', cta: 'Elegir mi color', href: '#p/ropa/baggy', label: 'Pantalón baggy' },
-  { img: 'img/perfumes/khamrah.jpg', eyebrow: 'Fragancias', title: 'Perfumes que <em>dejan huella.</em>', text: 'Khamrah de Lattafa y nuestras fragancias propias, para el día y la noche.', cta: 'Ver perfumes', href: '#perfumes', label: 'Perfumes' },
+  { ad: true, img: 'img/anuncios/khamrah-promo.jpg', href: '#ropa', label: 'Compra tu conjunto de ropa y llévate gratis mini atomizadores con perfume Khamrah' },
 ]).filter(b => b.img);
 const imgOf = (cat, idx = 0) => inCat(cat)[idx]?.colors[0].img;
 const TILES = [
@@ -242,8 +240,11 @@ const TILES = [
 
 function homeView() {
   view.innerHTML = `
-    <section class="hero" aria-roledescription="carrusel" aria-label="Publicidad">
-      <div class="hero-track">${BANNERS.map((b, k) => `
+    <section class="hero${BANNERS.every(b => b.ad) ? ' is-ad' : ''}" aria-roledescription="carrusel" aria-label="Publicidad">
+      <div class="hero-track">${BANNERS.map((b, k) => b.ad ? `
+        <a class="hero-slide ad${k ? '' : ' on'}" href="${esc(b.href)}" aria-label="${esc(b.label)}" ${k ? 'tabindex="-1"' : ''}>
+          <img class="ad-bg" src="${esc(b.img)}" alt="" aria-hidden="true"><img class="ad-img" src="${esc(b.img)}" alt="${esc(b.label)}">
+        </a>` : `
         <a class="hero-slide${k ? '' : ' on'}" href="${esc(b.href)}" aria-label="${esc(b.label || b.eyebrow)}" ${k ? 'tabindex="-1"' : ''}>
           <div class="hero-copy"><span class="s-eyebrow">${esc(b.eyebrow)}</span><h2>${b.title}</h2><p>${esc(b.text)}</p><span class="sbtn gold">${esc(b.cta)}</span></div>
           <div class="hero-ph${b.cut ? ' cut' : ''}"><img src="${esc(b.img)}" alt="" ${k ? 'loading="lazy"' : ''}></div>
